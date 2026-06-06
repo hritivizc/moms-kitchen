@@ -39,29 +39,16 @@
       text-decoration: none;
     }
 
-    .video-layer {
+    body::after {
+      content: "";
       position: fixed;
       inset: 0;
-      z-index: -3;
-      overflow: hidden;
-      background: #f7f7f5 url("assets/logo.jpeg") center / min(82vw, 520px) auto no-repeat;
-    }
-
-    .video-layer video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0.58;
-      filter: grayscale(1) contrast(1.08) brightness(1.08);
-    }
-
-    .video-layer::after {
-      content: "";
-      position: absolute;
-      inset: 0;
+      z-index: -1;
+      pointer-events: none;
       background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.58)),
-        radial-gradient(circle at 50% 42%, transparent 0 30%, rgba(255, 255, 255, 0.34) 75%);
+        radial-gradient(circle at 50% 8%, rgba(255, 255, 255, 0.86), transparent 24rem),
+        url("assets/logo.jpeg") center / min(82vw, 500px) auto no-repeat;
+      opacity: 0.08;
     }
 
     .shell {
@@ -107,6 +94,46 @@
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
+    }
+
+    .intro-card {
+      width: min(100%, 390px);
+      margin: 0 auto;
+      border: 2px solid var(--ink);
+      border-radius: 18px 14px 20px 16px;
+      background: var(--paper);
+      box-shadow: 7px 8px 0 rgba(24, 21, 22, 0.13);
+      padding: 12px;
+    }
+
+    .intro-video {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      max-height: min(62vh, 640px);
+      display: block;
+      border: 2px solid var(--ink);
+      border-radius: 14px 11px 15px 12px;
+      object-fit: cover;
+      background: #fff url("assets/logo.jpeg") center / cover no-repeat;
+      filter: grayscale(1) contrast(1.05);
+    }
+
+    .intro-copy {
+      padding: 12px 4px 4px;
+      text-align: center;
+    }
+
+    .intro-copy h2 {
+      font-family: "Kalam", "Noto Sans Devanagari", cursive;
+      font-size: 24px;
+      line-height: 1.1;
+    }
+
+    .intro-copy p {
+      margin: 4px 0 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
     }
 
     .steps {
@@ -381,7 +408,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .video-layer video {
+      .intro-video {
         display: none;
       }
 
@@ -392,26 +419,33 @@
   </style>
 </head>
 <body>
-  <div class="video-layer" aria-hidden="true">
-    <video id="backgroundVideo" autoplay muted loop playsinline poster="assets/logo.jpeg">
-      <source src="assets/intro.mp4" type="video/mp4" />
-    </video>
-  </div>
-
   <main class="shell">
-    <header class="brand">
+    <section id="introScreen" class="screen">
+      <div class="intro-card">
+        <video id="introVideo" class="intro-video" autoplay muted playsinline poster="assets/logo.jpeg">
+          <source src="assets/intro.mp4" type="video/mp4" />
+        </video>
+        <div class="intro-copy">
+          <h2>Mom's Kitchen</h2>
+          <p>मॉम'स किचन</p>
+          <button class="btn btn-primary" type="button" onclick="startFlow()">Start</button>
+        </div>
+      </div>
+    </section>
+
+    <header id="mainBrand" class="brand hidden">
       <h1>Mom's Kitchen</h1>
       <div class="brand-hi">मॉम'स किचन</div>
-      <div class="brand-meta">North Indian restaurant · ₹1–200</div>
+      <div class="brand-meta">Fresh, homestyle food</div>
     </header>
 
-    <div class="steps" aria-label="Progress">
+    <div id="progressSteps" class="steps hidden" aria-label="Progress">
       <span class="step active" id="dot1"></span>
       <span class="step" id="dot2"></span>
       <span class="step" id="dot3"></span>
     </div>
 
-    <section id="screen1" class="screen">
+    <section id="screen1" class="screen hidden">
       <div class="card">
         <div class="business-strip">
           <span>Fresh, homestyle food</span>
@@ -472,7 +506,6 @@
 
         <div class="detail-box">
           <strong>Mom's Kitchen</strong><br />
-          North Indian restaurant<br />
           +91 96641 73672
         </div>
 
@@ -494,6 +527,13 @@
   <script>
     const SCRIPT_URL = "";
     let googleDone = false;
+
+    function startFlow() {
+      document.getElementById("introScreen").classList.add("hidden");
+      document.getElementById("mainBrand").classList.remove("hidden");
+      document.getElementById("progressSteps").classList.remove("hidden");
+      document.getElementById("screen1").classList.remove("hidden");
+    }
 
     function showScreen(number) {
       document.querySelectorAll(".screen").forEach((screen) => screen.classList.add("hidden"));
@@ -549,9 +589,10 @@
       showScreen(3);
     }
 
-    const backgroundVideo = document.getElementById("backgroundVideo");
-    backgroundVideo.addEventListener("error", () => {
-      backgroundVideo.style.display = "none";
+    const introVideo = document.getElementById("introVideo");
+    introVideo.addEventListener("ended", startFlow);
+    introVideo.addEventListener("error", () => {
+      introVideo.style.display = "none";
     });
   </script>
 </body>
