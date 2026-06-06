@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f7f5" />
+  <title>Mom's Kitchen | Guest Connect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #181516;
+      --muted: #6f6b6c;
+      --paper: rgba(255, 255, 255, 0.92);
+      --paper-solid: #ffffff;
+      --soft: #f2f1ef;
+      --line: #c9c5c4;
+      --success: #247a49;
+      --shadow: rgba(18, 16, 16, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: "Manrope", system-ui, sans-serif;
+      color: var(--ink);
+      background: #f7f7f5;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .video-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      overflow: hidden;
+      background: #f7f7f5 url("assets/logo.jpeg") center / min(82vw, 520px) auto no-repeat;
+    }
+
+    .video-layer video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.58;
+      filter: grayscale(1) contrast(1.08) brightness(1.08);
+    }
+
+    .video-layer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.58)),
+        radial-gradient(circle at 50% 42%, transparent 0 30%, rgba(255, 255, 255, 0.34) 75%);
+    }
+
+    .shell {
+      width: min(100%, 430px);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 18px 14px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .brand {
+      width: min(100%, 360px);
+      margin: 0 auto 13px;
+      padding: 11px 15px 12px;
+      border: 2px solid var(--ink);
+      border-radius: 50% 46% 49% 45% / 44% 51% 46% 52%;
+      background: rgba(255, 255, 255, 0.88);
+      text-align: center;
+      box-shadow: 5px 6px 0 rgba(24, 21, 22, 0.12);
+      transform: rotate(-0.4deg);
+    }
+
+    .brand h1 {
+      font-family: "Kalam", "Noto Sans Devanagari", cursive;
+      font-size: 32px;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .brand-hi {
+      margin-top: 3px;
+      font-family: "Noto Sans Devanagari", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .brand-meta {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .steps {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .step {
+      width: 8px;
+      height: 8px;
+      border: 1.5px solid var(--ink);
+      border-radius: 50%;
+      background: #fff;
+      transition: width 0.2s ease, border-radius 0.2s ease, background 0.2s ease;
+    }
+
+    .step.active {
+      width: 28px;
+      border-radius: 999px;
+      background: var(--ink);
+    }
+
+    .step.done {
+      border-color: var(--success);
+      background: var(--success);
+    }
+
+    .card {
+      position: relative;
+      border: 2px solid var(--ink);
+      border-radius: 16px 13px 18px 14px;
+      background: var(--paper);
+      box-shadow: 7px 8px 0 rgba(24, 21, 22, 0.13);
+      backdrop-filter: blur(8px);
+      padding: 19px 17px;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 5px -5px -5px 5px;
+      z-index: -1;
+      border: 1px solid rgba(24, 21, 22, 0.45);
+      border-radius: 15px 18px 14px 17px;
+      pointer-events: none;
+    }
+
+    .card-title {
+      font-family: "Kalam", "Noto Sans Devanagari", cursive;
+      font-size: 24px;
+      line-height: 1.1;
+      margin-bottom: 5px;
+    }
+
+    .card-sub {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    .business-strip {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1.5px solid var(--ink);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .business-strip span:last-child {
+      text-align: right;
+      color: var(--muted);
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-family: "Kalam", cursive;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    input {
+      width: 100%;
+      min-height: 46px;
+      border: 1.8px solid var(--ink);
+      border-radius: 11px 8px 12px 9px;
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      outline: none;
+      padding: 11px 12px;
+    }
+
+    input:focus {
+      box-shadow: 3px 3px 0 rgba(24, 21, 22, 0.14);
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 48px;
+      border: 2px solid var(--ink);
+      border-radius: 12px 9px 13px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 11px 12px;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 3px 4px 0 rgba(24, 21, 22, 0.14);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+    }
+
+    .btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 6px 0 rgba(24, 21, 22, 0.14);
+    }
+
+    .btn-primary {
+      color: #fff;
+      background: var(--ink);
+      margin-top: 4px;
+    }
+
+    .btn-google {
+      margin-bottom: 10px;
+    }
+
+    .btn-disabled {
+      color: #858080;
+      border-color: #aaa5a3;
+      background: #eceae8;
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 0.86;
+    }
+
+    .btn-disabled:hover {
+      transform: none;
+      box-shadow: none;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      border: 1.8px dashed var(--ink);
+      border-radius: 12px 9px 13px 10px;
+      padding: 9px 11px;
+      margin: 14px 0 11px;
+      background: rgba(255, 255, 255, 0.76);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .check-row.checked {
+      border-color: var(--success);
+      background: #eef8f2;
+    }
+
+    .check-icon {
+      width: 21px;
+      height: 21px;
+      border: 1.5px solid var(--ink);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .check-row.checked .check-icon {
+      border-color: var(--success);
+      color: #fff;
+      background: var(--success);
+    }
+
+    .guest-badge,
+    .detail-box {
+      border: 1.8px solid var(--ink);
+      border-radius: 11px 8px 12px 9px;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 11px 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.65;
+      margin-bottom: 12px;
+    }
+
+    .guest-badge strong,
+    .detail-box strong {
+      color: var(--ink);
+    }
+
+    .services {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .service {
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 5px 9px;
+      font-family: "Kalam", cursive;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .footer {
+      margin-top: 15px;
+      text-align: center;
+      color: #504c4d;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.55;
+      text-shadow: 0 1px 0 #fff;
+    }
+
+    .screen {
+      animation: fadeUp 0.28s ease;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (min-width: 700px) {
+      .shell {
+        width: min(100%, 470px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .video-layer video {
+        display: none;
+      }
+
+      .screen {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="video-layer" aria-hidden="true">
+    <video id="backgroundVideo" autoplay muted loop playsinline poster="assets/logo.jpeg">
+      <source src="assets/intro.mp4" type="video/mp4" />
+    </video>
+  </div>
+
+  <main class="shell">
+    <header class="brand">
+      <h1>Mom's Kitchen</h1>
+      <div class="brand-hi">मॉम'स किचन</div>
+      <div class="brand-meta">North Indian restaurant · ₹1–200</div>
+    </header>
+
+    <div class="steps" aria-label="Progress">
+      <span class="step active" id="dot1"></span>
+      <span class="step" id="dot2"></span>
+      <span class="step" id="dot3"></span>
+    </div>
+
+    <section id="screen1" class="screen">
+      <div class="card">
+        <div class="business-strip">
+          <span>Fresh, homestyle food</span>
+          <span>Dine-in · Drive-through · Delivery</span>
+        </div>
+
+        <h2 class="card-title">Your details</h2>
+        <p class="card-sub">Enter your name and mobile number to continue.</p>
+
+        <div class="field">
+          <label for="guestName">Name</label>
+          <input id="guestName" type="text" placeholder="Your name" autocomplete="name" />
+        </div>
+
+        <div class="field">
+          <label for="guestPhone">Mobile number</label>
+          <input id="guestPhone" type="tel" placeholder="+91 XXXXX XXXXX" autocomplete="tel" />
+        </div>
+
+        <button class="btn btn-primary" type="button" onclick="goToStep2()">Continue</button>
+      </div>
+
+      <p class="footer">Piprali Rd, opposite Gurukripa Hospitals, Railway Station Colony, Sikar</p>
+    </section>
+
+    <section id="screen2" class="screen hidden">
+      <div class="card">
+        <h2 class="card-title">Share your experience</h2>
+        <p class="card-sub">A quick Google review helps more people discover Mom's Kitchen.</p>
+
+        <a class="btn btn-google" id="googleReviewLink" href="https://maps.app.goo.gl/bsYSZkzvngq32Esm6" target="_blank" rel="noopener" onclick="setTimeout(markGoogle, 1200)">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Open Google listing
+        </a>
+
+        <button class="btn btn-disabled" type="button" disabled aria-disabled="true">
+          Instagram · Coming soon
+        </button>
+
+        <div class="check-row" id="googleCheck" onclick="markGoogle()">
+          <span class="check-icon">✓</span>
+          <span>I shared my Google review</span>
+        </div>
+
+        <button class="btn btn-primary" id="step2Button" type="button" disabled onclick="goToStep3()">Continue</button>
+      </div>
+    </section>
+
+    <section id="screen3" class="screen hidden">
+      <div class="card">
+        <h2 class="card-title">Thank you</h2>
+        <p class="card-sub">We appreciate your visit and hope to serve you again soon.</p>
+
+        <div class="guest-badge">
+          Name: <strong id="displayName"></strong><br />
+          Mobile: <strong id="displayPhone"></strong>
+        </div>
+
+        <div class="detail-box">
+          <strong>Mom's Kitchen</strong><br />
+          North Indian restaurant<br />
+          +91 96641 73672
+        </div>
+
+        <button class="btn btn-disabled" type="button" disabled aria-disabled="true">
+          WhatsApp group · Coming soon
+        </button>
+
+        <div class="services">
+          <span class="service">Dine-in</span>
+          <span class="service">Drive-through</span>
+          <span class="service">Delivery</span>
+        </div>
+      </div>
+
+      <p class="footer">Piprali Rd, opposite Gurukripa Hospitals, Railway Station Colony, Sikar, Rajasthan 332001</p>
+    </section>
+  </main>
+
+  <script>
+    const SCRIPT_URL = "";
+    let googleDone = false;
+
+    function showScreen(number) {
+      document.querySelectorAll(".screen").forEach((screen) => screen.classList.add("hidden"));
+      document.getElementById(`screen${number}`).classList.remove("hidden");
+
+      for (let index = 1; index <= 3; index += 1) {
+        const dot = document.getElementById(`dot${index}`);
+        dot.classList.toggle("active", index === number);
+        dot.classList.toggle("done", index < number);
+      }
+    }
+
+    function goToStep2() {
+      const name = document.getElementById("guestName").value.trim();
+      const phone = document.getElementById("guestPhone").value.trim();
+
+      if (!name || !phone) {
+        alert("Please enter your name and mobile number.");
+        return;
+      }
+
+      saveLead(name, phone);
+      showScreen(2);
+    }
+
+    function saveLead(name, phone) {
+      if (!SCRIPT_URL) return;
+
+      const params = new URLSearchParams({
+        brand: "Mom's Kitchen",
+        name,
+        phone,
+        mobile: phone,
+        mobileNumber: phone,
+        source: "QR"
+      });
+
+      fetch(`${SCRIPT_URL}?${params.toString()}`, {
+        method: "GET",
+        mode: "no-cors"
+      }).catch(() => {});
+    }
+
+    function markGoogle() {
+      googleDone = true;
+      document.getElementById("googleCheck").classList.add("checked");
+      document.getElementById("step2Button").disabled = false;
+    }
+
+    function goToStep3() {
+      document.getElementById("displayName").textContent = document.getElementById("guestName").value.trim();
+      document.getElementById("displayPhone").textContent = document.getElementById("guestPhone").value.trim();
+      showScreen(3);
+    }
+
+    const backgroundVideo = document.getElementById("backgroundVideo");
+    backgroundVideo.addEventListener("error", () => {
+      backgroundVideo.style.display = "none";
+    });
+  </script>
+</body>
+</html>
